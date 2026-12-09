@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f7f4f2;
+  --foreground: #25202b;
+  --primary: #ed1a37;
+  --primary-foreground: #fff;
+  --secondary: #f6e9ec;
+  --secondary-foreground: #3a2431;
+  --muted: #f2eeeb;
+  --muted-foreground: #625767;
+  --accent: #f8e5eb;
+  --accent-foreground: #3a2431;
+  --card: #fff;
+  --border: #e5dce2;
+  --input: #e5dce2;
+  --ring: #b5122c;
+  --destructive: #b5122c;
+  --radius: .65rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --radius-md: var(--radius);
+}
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #17121a;
+  --foreground: #f5edf3;
+  --card: #241d28;
+  --muted: #302633;
+  --muted-foreground: #c4b7c6;
+  --border: #473b49;
+  --input: #473b49;
+  --secondary: #402630;
+  --secondary-foreground: #f7e7ef;
+  --accent: #402630;
+  --accent-foreground: #f7e7ef;
+  --ring: #ff8ca0;
+  --destructive: #ff8ca0;
+}

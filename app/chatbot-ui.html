@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chatbot UI</title>
+<meta name="claude:search" content="A chatbot front end with a conversation sidebar, message thread, typing indicator and message composer. Starts with suggestion chips and replies with placeholder answers. Clean cobalt-and-ink look with light and dark modes. Similar to a messaging or AI assistant chat window.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&display=swap">
+<style>
+:root{
+  --bg:#F3F5FA; --panel:#FFFFFF; --ink:#16193A; --muted:#6B7092; --line:#E1E5F0;
+  --accent:#ED1A37; --accent-ink:#FFFFFF; --bot:#FFFFFF; --user:var(--accent); --chip:#E9EDFB;
+  color-scheme:light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0F1224; --panel:#171B33; --ink:#EDEFFC; --muted:#9298BE; --line:#272C4D;
+  --accent:#ED1A37; --accent-ink:#FFFFFF; --bot:#1E2342; --user:var(--accent); --chip:#222850; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0F1224; --panel:#171B33; --ink:#EDEFFC; --muted:#9298BE; --line:#272C4D;
+  --accent:#ED1A37; --accent-ink:#FFFFFF; --bot:#1E2342; --user:var(--accent); --chip:#222850; color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{display:grid;grid-template-columns:272px 1fr;height:100%}
+.side{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:16px;gap:14px;min-height:0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.logo{width:32px;height:32px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700}
+.new{border:1px solid var(--line);background:transparent;border-radius:12px;padding:10px 12px;text-align:left;font-weight:600}
+.new:hover{background:var(--chip)}
+.hist{flex:1;overflow:auto;display:flex;flex-direction:column;gap:2px;min-height:0}
+.hist h4{margin:8px 8px 4px;font-size:13px;font-weight:600;color:var(--muted)}
+.hist button{background:none;border:0;text-align:left;padding:8px;border-radius:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.hist button:hover,.hist button.on{background:var(--chip)}
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+header{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+header .t{font-weight:600}
+header .s{font-size:13px;color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2DB77B;margin-right:6px}
+.sp{flex:1}
+.icon{border:1px solid var(--line);background:transparent;border-radius:10px;width:38px;height:38px}
+.icon:hover{background:var(--chip)}
+#menu{display:none}
+.thread{flex:1;overflow:auto;padding:24px 20px;min-height:0}
+.col{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.msg{display:flex;gap:10px;max-width:85%}
+.msg.user{align-self:flex-end;flex-direction:row-reverse}
+.av{width:30px;height:30px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.bub{padding:10px 14px;border-radius:16px;background:var(--bot);border:1px solid var(--line);border-top-left-radius:4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.user .bub{background:var(--user);color:var(--accent-ink);border-color:transparent;border-top-left-radius:16px;border-top-right-radius:4px}
+.meta{font-size:12px;color:var(--muted);margin-top:4px}
+.typing .bub{display:flex;gap:4px;padding:14px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:b 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.empty{text-align:center;margin:8vh auto 0;max-width:520px}
+.empty h1{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:0 0 8px;letter-spacing:-.02em}
+.empty p{color:var(--muted);margin:0 0 20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chips button{background:var(--chip);border:0;border-radius:999px;padding:8px 14px}
+.chips button:hover{outline:1px solid var(--accent)}
+.comp{padding:12px 20px 16px;background:var(--bg)}
+.box{max-width:760px;margin:0 auto;display:flex;align-items:flex-end;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px}
+.box:focus-within{border-color:var(--accent)}
+textarea{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;resize:none;max-height:160px;padding:8px;outline:none}
+textarea::placeholder{color:var(--muted)}
+.send{background:var(--accent);color:var(--accent-ink);border:0;border-radius:12px;width:40px;height:40px;font-size:18px}
+.send:disabled{opacity:.4;cursor:default}
+.note{max-width:760px;margin:8px auto 0;font-size:12px;color:var(--muted);text-align:center}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;inset:0 auto 0 0;width:280px;max-width:85%;z-index:5;transform:translateX(-100%);transition:transform .2s;padding-top:calc(16px + env(safe-area-inset-top,0px))}
+  .side.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.4)}
+  #menu{display:block}
+  .msg{max-width:95%}
+}
+@media (prefers-reduced-motion:reduce){.side{transition:none}.typing i{animation:none}}
+@media print{.side,.comp{display:none}body{overflow:visible}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side">
+    <div class="brand"><span class="logo">C</span>Chatbot</div>
+    <button class="new" id="new">New chat</button>
+  </aside>
+  <main class="main">
+    <header>
+      <button class="icon" id="menu" aria-label="Open menu">☰</button>
+      <div><div class="t">Assistant</div><div class="s">Travel help</div></div>
+      <div class="sp"></div>
+      <button class="icon" id="theme" aria-label="Toggle dark mode">◐</button>
+    </header>
+    <section class="thread" id="thread" aria-live="polite"><div class="col" id="col"></div></section>
+    <div class="comp">
+      <div class="box">
+        <textarea id="in" rows="1" maxlength="2000" placeholder="Type a message…" aria-label="Message"></textarea>
+        <button class="send" id="send" aria-label="Send message" disabled>↑</button>
+      </div>
+      <div class="note">Press Enter to send, Shift+Enter for a new line.</div>
+    </div>
+  </main>
+</div>
+<script>
+const col=document.getElementById('col'),thread=document.getElementById('thread'),
+  input=document.getElementById('in'),send=document.getElementById('send'),side=document.getElementById('side');
+
+let pending = null;
+let followUps = [];
+let previousQuestion = null;
+
+async function getReply(text, signal) {
+  const response = await fetch('/help-assistant', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({query: text, previous_question: previousQuestion}),
+    signal
+  });
+  const result = await response.json();
+  if (!response.ok) {
+    throw new Error(typeof result.detail === 'string' ? result.detail : 'Please check your message and try again.');
+  }
+  return result;
+}
+
+function empty(){
+  col.innerHTML='<div class="empty"><h1>How can I help today?</h1><p>Ask a question or pick a starting point.</p><div class="chips"></div></div>';
+  ['What are the excess baggage fees?','When does online check-in open?','How do I cancel my booking?'].forEach(t=>{
+    const b=document.createElement('button');b.textContent=t;b.onclick=()=>submit(t);col.querySelector('.chips').append(b);
+  });
+}
+function time(){return new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}
+function add(role,text,sources=[],sourceTitles={}){
+  const m=document.createElement('div');m.className='msg '+role;
+  const av=role==='bot'?'<div class="av">C</div>':'';
+  m.innerHTML=av+'<div><div class="bub"></div><div class="meta"></div></div>';
+  m.querySelector('.bub').textContent=text;
+  const meta = m.querySelector('.meta');
+  meta.textContent = time();
+  if (sources.length) meta.append(' · Sources: ');
+  sources.forEach((source, index) => {
+    if (index) meta.append(', ');
+    const link = document.createElement('a');
+    link.href = '/help-articles/' + encodeURIComponent(source);
+    link.textContent = sourceTitles[source] ?? source;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    meta.append(link);
+  });
+  col.append(m);thread.scrollTop=thread.scrollHeight;return m;
+}
+async function submit(text) {
+  text = text.trim();
+  if (!text || pending) return;
+  const choice = text.toLowerCase().replace(/[.!?]+$/, '').trim();
+  if (followUps.length && ['yes', 'y', 'yeah', 'yep'].includes(choice)) {
+    add('user', text);
+    input.value = '';
+    grow();
+    add('bot', 'Please choose 1 for included baggage or 2 for extra bag fees.');
+    return;
+  }
+  const query = /^[12]$/.test(choice) ? (followUps[Number(choice) - 1] ?? text) : text;
+
+  const request = new AbortController();
+  pending = request;
+  if (col.querySelector('.empty')) col.innerHTML = '';
+  add('user', text);
+  input.value = '';
+  grow();
+
+  const typing = document.createElement('div');
+  typing.className = 'msg bot typing';
+  typing.innerHTML = '<div class="av">C</div><div class="bub"><i></i><i></i><i></i></div>';
+  col.append(typing);
+  thread.scrollTop = thread.scrollHeight;
+
+  try {
+    const reply = await getReply(query, request.signal);
+    if (pending === request) {
+      col.querySelector('.follow-ups')?.remove();
+      followUps = reply.follow_up_questions ?? [];
+      previousQuestion = reply.context_question ?? null;
+      const message = add('bot', reply.answer, reply.sources, reply.source_titles);
+      if (followUps.length) {
+        const choices = document.createElement('div');
+        choices.className = 'chips follow-ups';
+        followUps.forEach((question, index) => {
+          const button = document.createElement('button');
+          button.textContent = (index + 1) + '. ' + question;
+          button.onclick = () => submit(question);
+          choices.append(button);
+        });
+        message.lastElementChild.append(choices);
+        thread.scrollTop = thread.scrollHeight;
+      }
+    }
+  } catch (error) {
+    if (pending === request) add('bot', error.message || 'Could not reach the assistant. Try again.');
+  } finally {
+    typing.remove();
+    if (pending === request) {
+      pending = null;
+      grow();
+    }
+  }
+}
+
+function grow() {
+  input.style.height = 'auto';
+  input.style.height = input.scrollHeight + 'px';
+  send.disabled = Boolean(pending) || !input.value.trim();
+}
+
+input.addEventListener('input',grow);
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit(input.value)}});
+send.onclick=()=>submit(input.value);
+document.getElementById('new').onclick = () => {
+  if (pending) pending.abort();
+  pending = null;
+  followUps = [];
+  previousQuestion = null;
+  input.value = '';
+  grow();
+  empty();
+  side.classList.remove('open');
+};
+document.getElementById('menu').onclick=()=>side.classList.toggle('open');
+document.querySelector('.main').addEventListener('click',()=>side.classList.remove('open'));
+document.getElementById('theme').onclick=()=>{
+  const r=document.documentElement,dark=getComputedStyle(r).colorScheme==='dark';
+  r.setAttribute('data-theme',dark?'light':'dark');
+};
+empty();
+</script>
+</body>
+</html>

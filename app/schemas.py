@@ -1,19 +1,19 @@
-from pydantic import BaseModel, Field
-from typing import List, Optional
+from typing import Annotated, Optional
+
+from pydantic import BaseModel, Field, StringConstraints
 
 
 class TravelQuery(BaseModel):
-    """Request body schema for user travel query."""
-    query: str = Field(..., example="Can you recommend a luxury hotel in Tokyo with good ratings and spa facilities?")
-
-
-"""Simplified schemas for help-only RAG test."""
+    query: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
+    previous_question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)] | None = None
 
 
 class HelpResponse(BaseModel):
-    """Structured response returned by the RAG-based Help Assistant."""
-    answer: str = Field(..., description="AI-generated answer based on retrieved context")
-    sources: List[str] = Field(..., description="IDs of help content used to generate the answer")
-    confidence: Optional[float] = Field(None, description="Confidence score of the response")
-
-# Legacy schema removed to keep the test focused on help-only RAG
+    answer: str
+    sources: list[str]
+    source_titles: dict[str, str] = Field(default_factory=dict)
+    follow_up_questions: list[str] = Field(default_factory=list)
+    context_question: str | None = None
+    confidence: Optional[float] = Field(
+        None, description="Cosine similarity of the closest cited excerpt"
+    )

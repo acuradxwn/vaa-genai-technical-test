@@ -85,3 +85,30 @@ Content-Type: application/json
 Please create and commit your code into a **public GitHub repository** and supply the link to the recruiter for review.
 
 Thanks for your time, we look forward to hearing from you!
+
+## Build the help index ahead of time
+
+With an OpenAI API key configured, run from the repository root:
+
+```powershell
+.\.venv\Scripts\python.exe -m app.build_index
+```
+
+The command saves a local index under `.cache`. Run it before starting the
+server or after changing the help articles. Unchanged chunks reuse their
+embeddings. A model change rebuilds the vectors. Restart the server after
+rebuilding so the next request loads the saved index. Uvicorn logs timings for
+index preparation, query embedding, ranking, and answer generation.
+
+## Build the browser chat
+
+From the repository root, install and build the React frontend with pnpm:
+
+```powershell
+pnpm --dir web install --frozen-lockfile
+pnpm --dir web build
+```
+
+FastAPI serves the compiled frontend at `/chat`. If the build is absent,
+it serves the original HTML chat. Both use the same `POST /help-assistant`
+endpoint. The browser sends questions to FastAPI and does not need an API key.

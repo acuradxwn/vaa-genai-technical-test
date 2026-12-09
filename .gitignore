@@ -41,4 +41,7 @@ ENV/
 
 # OS
 .DS_Store
-Thumbs.db 
+Thumbs.db /.cache/
+/.cache/
+/web/node_modules/
+/web/dist/
